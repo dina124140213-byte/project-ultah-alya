@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Alya</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(
+        circle at top,
+        #f7faf7,
+        #e6f1e6,
+        #cfe3d3
+    );
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    color: #2f4f3a;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.card {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+    padding: 55px 50px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(14px);
+    box-shadow:
+        0 25px 60px rgba(47, 79, 58, 0.18),
+        inset 0 0 40px rgba(255, 255, 255, 0.8);
+    animation: fadeUp 1.8s ease;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 46px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    color: #3b6b4b;
+}
+
+h2 {
+    font-weight: 400;
+    font-size: 22px;
+    opacity: 0.85;
+    margin-bottom: 30px;
+}
+
+p {
+    font-size: 17px;
+    line-height: 1.9;
+    opacity: 0.9;
+    margin-bottom: 22px;
+}
+
+.signature {
+    margin-top: 35px;
+    font-size: 15px;
+    opacity: 0.7;
+    letter-spacing: 0.5px;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card">
+    <h1>Happy Birthday</h1>
+    <h2>Alya — 20 Tahun</h2>
+
+    <p>
+        Selamat ulang tahun yang ke-20, Alya cantik.  
+        Semoga di usia yang udah kepala dua ini, menjadi pribadi yang lebih baik,
+        hal hal buruk sebelumnya menjadi pelajaran yang berharga,
+        dan inget kita udah dewasa ya al.
+    </p>
+
+    <p>
+        Semoga semua apa yang mu usahakan menemukan jalannya,
+        semoga lelahmu terbayar,
+        dan hatimu selalu punya ruang untuk bahagia.
+    </p>
+
+    <p>
+        Kamu berharga, kamu luar biasa al, kebangkan sayap mu negara nangor tu yes?.  
+        Dan kamu pantas mendapatkan yang terbaik.
+        maaf kalau aku dak bisa jadi yang pertama, tapi aku nio buek mu terkesan
+        di ultah yang kali ko, peace!
+    </p>
+
+    <div class="signature">
+        — from teman yang paling cantik DINA OLIVIA
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let fireworks = [];
+
+class Firework {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height;
+        this.targetY = Math.random() * canvas.height * 0.45 + 80;
+        this.color = `hsl(${100 + Math.random() * 40}, 40%, 55%)`; // hijau matcha
+        this.exploded = false;
+        this.particles = [];
+    }
+
+    update() {
+        if (!this.exploded) {
+            this.y -= 5;
+            if (this.y <= this.targetY) {
+                this.exploded = true;
+                for (let i = 0; i < 45; i++) {
+                    this.particles.push(
+                        new Particle(this.x, this.y, this.color)
+                    );
+                }
+            }
+        }
+    }
+
+    draw() {
+        if (!this.exploded) {
+            ctx.fillStyle = this.color;
+            ctx.fillRect(this.x, this.y, 2, 2);
+        }
+    }
+}
+
+class Particle {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.speedX = (Math.random() - 0.5) * 3;
+        this.speedY = (Math.random() - 0.5) * 3;
+        this.life = 90;
+    }
+
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.life--;
+    }
+
+    draw() {
+        ctx.globalAlpha = this.life / 90;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, 2, 2);
+        ctx.globalAlpha = 1;
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < 0.025) {
+        fireworks.push(new Firework());
+    }
+
+    fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+
+        if (fw.exploded) {
+            fw.particles.forEach((p, j) => {
+                p.update();
+                p.draw();
+                if (p.life <= 0) fw.particles.splice(j, 1);
+            });
+            if (fw.particles.length === 0) fireworks.splice(i, 1);
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
